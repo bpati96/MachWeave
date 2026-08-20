@@ -58,19 +58,20 @@ endif
 ifeq (${COMPILE},"nv-cuda") # mpif90 shipped with PGI compiler
     FC = mpif90
     MODULE_FLAG = -module$S
+    GPU_ARCH ?= ccall
     ifeq (${MODE},"opt")
         #OLEVEL = -O3 -Mcuda=cc70,cuda10.1,ptxinfo
         #OLEVEL = -O3 -Mcuda=ccall,cuda$(CUDA_VER)
-        OLEVEL = -O3 -cuda -gpu=ccall,cuda$(CUDA_VER)
+        OLEVEL = -O3 -cuda -gpu=$(GPU_ARCH),cuda$(CUDA_VER)
         ifeq (${CUDA_VER},"")
-             OLEVEL = -O3 -cuda -gpu=ccall
+             OLEVEL = -O3 -cuda -gpu=$(GPU_ARCH)
         endif
     else
         #OLEVEL = -Mcuda=ccall,cuda11.0,ptxinfo -g -Minfo
         #OLEVEL = -Mcuda=ccall,cuda$(CUDA_VER) -g -Minfo
-        OLEVEL = -cuda -gpu=ccall,cuda$(CUDA_VER)
+        OLEVEL = -cuda -gpu=$(GPU_ARCH),cuda$(CUDA_VER)
         ifeq (${CUDA_VER},"")
-             OLEVEL = -O3 -cuda -gpu=ccall -g -Minfo #=accel
+             OLEVEL = -O3 -cuda -gpu=$(GPU_ARCH) -g -Minfo #=accel
         endif
     endif
 endif
@@ -174,7 +175,7 @@ ifeq (${COMPILE},"gnu") # mpif90 from MPI library
     FC = mpif90 $(MPI_BACKEND)
     MODULE_FLAG = -J
     ifeq (${MODE},"opt")
-        OLEVEL = -O3 -fallow-argument-mismatch #-ffree-line-length-256
+        OLEVEL = -O3 -fallow-argument-mismatch -ffree-line-length-none
     else
         OLEVEL = -O2 -fallow-argument-mismatch -fbounds-check -g -fbacktrace -fdump-core -ffpe-trap=zero,invalid,overflow -ffree-line-length-256
         #OLEVEL = -O2 -fbounds-check -g -fbacktrace -fdump-core

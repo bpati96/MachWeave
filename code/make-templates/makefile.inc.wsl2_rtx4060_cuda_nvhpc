@@ -1,0 +1,25 @@
+# NVIDIA CUDA Fortran build for the RTX 4060 Laptop GPU under WSL 2.
+EQUATION = "singleideal"
+BACKEND  = "gpu"
+COMPILE  = "nv-cuda"
+MODE     = "opt"
+PREC     = "double"
+
+# RTX 4060 (Ada) and the CUDA toolkit bundled with NVIDIA HPC SDK 26.5.
+GPU_ARCH = cc89
+CUDA_VER = 13.2
+
+NVHPC_ROOT    = /opt/nvidia/hpc_sdk
+NVHPC_VERSION = 26.5
+NVHPC_HOME    = $(NVHPC_ROOT)/Linux_x86_64/$(NVHPC_VERSION)
+NVHPC_PATH    = $(NVHPC_HOME)/compilers/bin:$(NVHPC_HOME)/comm_libs/hpcx/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Use HPC-X from the SDK because MPI Fortran modules are compiler-specific.
+MPI_CMD = env PATH=$(NVHPC_PATH) $(NVHPC_HOME)/comm_libs/hpcx/bin/mpifort
+CGAL     = "no"
+CATALYST = "no"
+
+define LOAD
+export PATH=$(NVHPC_PATH):$$PATH
+endef
+export LOAD
